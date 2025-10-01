@@ -1,0 +1,33 @@
+<footer class="bg-gray-800 text-white mt-16">
+    <div class="container mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div>
+                <h3 class="text-xl font-bold mb-4">{{siteName}}</h3>
+                <p class="text-gray-400">{{content.tagline}}</p>
+            </div>
+            <div>
+                <h4 class="font-semibold mb-3">Quick Links</h4>
+                <ul class="space-y-2">
+                    <li><a href="products.html" class="text-gray-400 hover:text-white">Products</a></li>
+                    <li><a href="about.html" class="text-gray-400 hover:text-white">About Us</a></li>
+                    <li><a href="faq.html" class="text-gray-400 hover:text-white">FAQ</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-semibold mb-3">Legal</h4>
+                <ul class="space-y-2">
+                    <li><a href="privacy.html" class="text-gray-400 hover:text-white">Privacy Policy</a></li>
+                    <li><a href="terms.html" class="text-gray-400 hover:text-white">Terms</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-semibold mb-3">Contact</h4>
+                <p class="text-gray-400">{{content.contactEmail}}</p>
+                <p class="text-gray-400">{{content.contactPhone}}</p>
+            </div>
+        </div>
+        <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+            <p>&copy; {{year}} {{siteName}}. All rights reserved.</p>
+        </div>
+    </div>
+</footer>

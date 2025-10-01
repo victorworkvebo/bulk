@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "title": "10 Tips for Smart Shopping",
+    "excerpt": "Discover how to save money and time with these shopping tips.",
+    "content": "Smart shopping is about making informed decisions...",
+    "author": "Admin",
+    "date": "2024-01-15T10:00:00Z",
+    "image": "https://via.placeholder.com/800x400/3b82f6/ffffff?text=Shopping+Tips"
+  },
+  {
+    "id": 2,
+    "title": "Spring Collection Highlights",
+    "excerpt": "Check out the hottest trends for this spring season.",
+    "content": "Spring is here and with it comes fresh new styles...",
+    "author": "Style Team",
+    "date": "2024-02-01T14:30:00Z",
+    "image": "https://via.placeholder.com/800x400/10b981/ffffff?text=Spring+Collection"
+  }
+]

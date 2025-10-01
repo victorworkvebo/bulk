@@ -1,0 +1,10 @@
+<div class="mb-8">
+    <h1 class="text-4xl font-bold mb-4">Our Products</h1>
+    <p class="text-gray-600">Browse our collection of {{products.length}} amazing products</p>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
+    {{#each products}}
+        {{> product-card}}
+    {{/each}}
+</div>

@@ -1,0 +1,975 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BulkWeb Generator - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        }
+        .template-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .template-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .template-card.selected {
+            border: 3px solid #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        .step-indicator {
+            transition: all 0.3s ease;
+        }
+        .step-indicator.active {
+            background: #3b82f6;
+            color: white;
+        }
+        .step-indicator.completed {
+            background: #10b981;
+            color: white;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+        .loading-dots::after {
+            content: '...';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+        @keyframes dots {
+            0%, 20% { content: ''; }
+            40% { content: '.'; }
+            60% { content: '..'; }
+            80%, 100% { content: '...'; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Sidebar -->
+    <div class="fixed left-0 top-0 h-full w-64 bg-white shadow-lg z-40">
+        <div class="p-6">
+            <div class="flex items-center space-x-2 mb-8">
+                <div class="w-10 h-10 bg-gradient-to-r from-pink-500 to-red-500 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-cube text-white"></i>
+                </div>
+                <h1 class="text-xl font-bold">bulkweb</h1>
+            </div>
+            
+            <nav class="space-y-2">
+                <a href="#" onclick="showPage('dashboard')" class="flex items-center space-x-3 px-4 py-3 rounded-lg bg-pink-50 text-pink-600">
+                    <i class="fas fa-home w-5"></i>
+                    <span>Home</span>
+                </a>
+                <a href="#" onclick="showPage('generate')" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-100 transition-colors">
+                    <i class="fas fa-magic w-5"></i>
+                    <span>Generate Websites</span>
+                </a>
+                <a href="#" onclick="showPage('queue')" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-100 transition-colors">
+                    <i class="fas fa-list w-5"></i>
+                    <span>Websites Queue</span>
+                </a>
+                <a href="#" onclick="showPage('websites')" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-100 transition-colors">
+                    <i class="fas fa-globe w-5"></i>
+                    <span>Websites</span>
+                </a>
+                <a href="#" onclick="showPage('team')" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-100 transition-colors">
+                    <i class="fas fa-users w-5"></i>
+                    <span>Team</span>
+                </a>
+                <a href="#" onclick="showPage('domains')" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-100 transition-colors">
+                    <i class="fas fa-link w-5"></i>
+                    <span>Domains</span>
+                </a>
+            </nav>
+            
+            <div class="absolute bottom-6 left-6 right-6">
+                <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-100 transition-colors">
+                    <i class="fas fa-question-circle w-5"></i>
+                    <span>Help</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-100 transition-colors">
+                    <i class="fas fa-cog w-5"></i>
+                    <span>Settings</span>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="ml-64 min-h-screen">
+        <!-- Top Bar -->
+        <div class="bg-white shadow-sm px-8 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <i class="fas fa-home text-gray-400"></i>
+                <span class="text-gray-500">/</span>
+                <span id="breadcrumb" class="text-gray-700">Dashboard</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2">
+                    <span class="text-sm text-gray-500">Balance:</span>
+                    <span class="font-bold">701 BW</span>
+                </div>
+                <div class="w-8 h-8 bg-gray-300 rounded-full"></div>
+            </div>
+        </div>
+        
+        <!-- Dashboard Page -->
+        <div id="dashboard-page" class="p-8 animate-slide-in">
+            <h2 class="text-3xl font-bold mb-2">Welcome back</h2>
+            
+            <!-- Hero Card -->
+            <div class="bg-gradient-to-r from-red-500 to-pink-500 rounded-xl p-8 mb-8 text-white">
+                <div class="grid grid-cols-2 gap-8">
+                    <div>
+                        <p class="text-sm uppercase tracking-wide mb-2 opacity-90">YOUR NEXT WEBSITES</p>
+                        <h3 class="text-4xl font-bold mb-4">Generate stunning websites in minutes</h3>
+                        <button onclick="showPage('generate')" class="bg-white text-pink-600 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
+                            <i class="fas fa-magic mr-2"></i>Generate Now
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-center">
+                        <div class="bg-white bg-opacity-20 rounded-lg p-8">
+                            <div class="text-6xl mb-2">🌐</div>
+                            <p class="text-center">Website Preview</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-4 gap-6 mb-8">
+                <div class="bg-white rounded-lg p-6 card-hover">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="text-sm text-gray-500">Credit Balance</h4>
+                        <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-coins text-green-600"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-bold">701 BW</p>
+                    <p class="text-sm text-gray-400 mt-1">= 0 build(s) left</p>
+                </div>
+                
+                <div class="bg-white rounded-lg p-6 card-hover">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="text-sm text-gray-500">Sites</h4>
+                        <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-globe text-blue-600"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-bold">8</p>
+                    <p class="text-sm text-gray-400 mt-1">Finished website(s)</p>
+                </div>
+                
+                <div class="bg-white rounded-lg p-6 card-hover">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="text-sm text-gray-500">Processing</h4>
+                        <div class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-spinner text-orange-600"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-bold">0</p>
+                    <p class="text-sm text-gray-400 mt-1">Builds & deployments in progress</p>
+                </div>
+                
+                <div class="bg-white rounded-lg p-6 card-hover">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="text-sm text-gray-500">Favorite Template</h4>
+                        <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-star text-purple-600"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-bold">Marketnest</p>
+                    <p class="text-sm text-gray-400 mt-1">Used 2 time(s)</p>
+                </div>
+            </div>
+            
+            <!-- Websites by Type Chart -->
+            <div class="bg-white rounded-lg p-6">
+                <h3 class="text-xl font-bold mb-6">Websites by Type</h3>
+                <div class="flex items-center justify-center">
+                    <div class="relative">
+                        <div class="w-48 h-48 rounded-full border-8 border-teal-500 flex items-center justify-center">
+                            <div>
+                                <p class="text-3xl font-bold">8</p>
+                                <p class="text-sm text-gray-500">website(s)</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ml-12 space-y-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-4 h-4 bg-teal-500 rounded"></div>
+                            <span>E-commerce: 8 (100%)</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="w-4 h-4 bg-blue-500 rounded"></div>
+                            <span>Landing Page: 0 (0%)</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="w-4 h-4 bg-purple-500 rounded"></div>
+                            <span>SaaS: 0 (0%)</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="w-4 h-4 bg-pink-500 rounded"></div>
+                            <span>Dating: 0 (0%)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Generate Websites Page -->
+        <div id="generate-page" class="p-8 hidden">
+            <!-- Progress Steps -->
+            <div class="flex items-center justify-between mb-8">
+                <div class="flex items-center space-x-4">
+                    <div class="step-indicator active w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center font-semibold">1</div>
+                    <div class="w-20 h-1 bg-gray-200"></div>
+                    <div class="step-indicator w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center font-semibold">2</div>
+                    <div class="w-20 h-1 bg-gray-200"></div>
+                    <div class="step-indicator w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center font-semibold">3</div>
+                    <div class="w-20 h-1 bg-gray-200"></div>
+                    <div class="step-indicator w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center font-semibold">4</div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="text-sm text-gray-500">Balance:</span>
+                    <span class="font-bold">701 BW</span>
+                </div>
+            </div>
+            
+            <!-- Step Headers -->
+            <div class="flex space-x-8 mb-6 text-sm">
+                <div id="step1-header" class="font-semibold text-pink-600">Choose Template</div>
+                <div id="step2-header" class="text-gray-400">Website Info</div>
+                <div id="step3-header" class="text-gray-400">Domain & Hosting</div>
+                <div id="step4-header" class="text-gray-400">Confirmation</div>
+            </div>
+            
+            <!-- Step 1: Choose Template -->
+            <div id="step1" class="animate-slide-in">
+                <div class="mb-6 flex items-center space-x-4">
+                    <input type="text" placeholder="Search Template" class="flex-1 px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500">
+                    <select class="px-4 py-2 border rounded-lg">
+                        <option>Type: All</option>
+                        <option>E-commerce</option>
+                        <option>Landing Page</option>
+                        <option>SaaS</option>
+                        <option>Blog</option>
+                    </select>
+                    <select class="px-4 py-2 border rounded-lg">
+                        <option>Language: All</option>
+                        <option>English</option>
+                        <option>Spanish</option>
+                        <option>French</option>
+                    </select>
+                    <button class="px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200">
+                        <i class="fas fa-th mr-2"></i>Grid
+                    </button>
+                </div>
+                
+                <!-- Templates Grid -->
+                <div class="grid grid-cols-4 gap-6">
+                    <div class="template-card bg-white rounded-lg overflow-hidden shadow-lg" onclick="selectTemplate(this, 'Carnest')">
+                        <div class="h-48 bg-gradient-to-br from-green-400 to-blue-500 flex items-center justify-center">
+                            <div class="text-white text-center">
+                                <i class="fas fa-store text-4xl mb-2"></i>
+                                <p class="font-semibold">Carnest</p>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <span class="inline-block px-3 py-1 bg-teal-100 text-teal-700 rounded-full text-xs">E-commerce</span>
+                        </div>
+                    </div>
+                    
+                    <div class="template-card bg-white rounded-lg overflow-hidden shadow-lg" onclick="selectTemplate(this, 'Storezone')">
+                        <div class="h-48 bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center">
+                            <div class="text-white text-center">
+                                <i class="fas fa-shopping-cart text-4xl mb-2"></i>
+                                <p class="font-semibold">Storezone</p>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <span class="inline-block px-3 py-1 bg-teal-100 text-teal-700 rounded-full text-xs">E-commerce</span>
+                        </div>
+                    </div>
+                    
+                    <div class="template-card bg-white rounded-lg overflow-hidden shadow-lg" onclick="selectTemplate(this, 'Buyora')">
+                        <div class="h-48 bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center">
+                            <div class="text-white text-center">
+                                <i class="fas fa-bag-shopping text-4xl mb-2"></i>
+                                <p class="font-semibold">Buyora</p>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <span class="inline-block px-3 py-1 bg-teal-100 text-teal-700 rounded-full text-xs">E-commerce</span>
+                        </div>
+                    </div>
+                    
+                    <div class="template-card bg-white rounded-lg overflow-hidden shadow-lg" onclick="selectTemplate(this, 'Martify')">
+                        <div class="h-48 bg-gradient-to-br from-pink-400 to-red-500 flex items-center justify-center">
+                            <div class="text-white text-center">
+                                <i class="fas fa-shop text-4xl mb-2"></i>
+                                <p class="font-semibold">Martify</p>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <span class="inline-block px-3 py-1 bg-teal-100 text-teal-700 rounded-full text-xs">E-commerce</span>
+                        </div>
+                    </div>
+                    
+                    <div class="template-card bg-white rounded-lg overflow-hidden shadow-lg" onclick="selectTemplate(this, 'Sellsy')">
+                        <div class="h-48 bg-gradient-to-br from-green-400 to-teal-500 flex items-center justify-center">
+                            <div class="text-white text-center">
+                                <i class="fas fa-tags text-4xl mb-2"></i>
+                                <p class="font-semibold">Sellsy</p>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <span class="inline-block px-3 py-1 bg-teal-100 text-teal-700 rounded-full text-xs">E-commerce</span>
+                        </div>
+                    </div>
+                    
+                    <div class="template-card bg-white rounded-lg overflow-hidden shadow-lg" onclick="selectTemplate(this, 'Marketnest')">
+                        <div class="h-48 bg-gradient-to-br from-purple-400 to-pink-500 flex items-center justify-center">
+                            <div class="text-white text-center">
+                                <i class="fas fa-crown text-4xl mb-2"></i>
+                                <p class="font-semibold">Marketnest</p>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <span class="inline-block px-3 py-1 bg-teal-100 text-teal-700 rounded-full text-xs">E-commerce</span>
+                        </div>
+                    </div>
+                    
+                    <div class="template-card bg-white rounded-lg overflow-hidden shadow-lg" onclick="selectTemplate(this, 'Tradely')">
+                        <div class="h-48 bg-gradient-to-br from-indigo-400 to-blue-600 flex items-center justify-center">
+                            <div class="text-white text-center">
+                                <i class="fas fa-chart-line text-4xl mb-2"></i>
+                                <p class="font-semibold">Tradely</p>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <span class="inline-block px-3 py-1 bg-teal-100 text-teal-700 rounded-full text-xs">E-commerce</span>
+                        </div>
+                    </div>
+                    
+                    <div class="template-card bg-white rounded-lg overflow-hidden shadow-lg" onclick="selectTemplate(this, 'Mallora')">
+                        <div class="h-48 bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center">
+                            <div class="text-white text-center">
+                                <i class="fas fa-building text-4xl mb-2"></i>
+                                <p class="font-semibold">Mallora</p>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <span class="inline-block px-3 py-1 bg-teal-100 text-teal-700 rounded-full text-xs">E-commerce</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-8 flex justify-end">
+                    <button onclick="nextStep()" class="bg-pink-600 text-white px-8 py-3 rounded-lg hover:bg-pink-700 transition-colors">
+                        Next <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Step 2: Website Info -->
+            <div id="step2" class="hidden animate-slide-in">
+                <div class="max-w-2xl">
+                    <div class="bg-white rounded-lg shadow-lg p-8">
+                        <h3 class="text-2xl font-bold mb-6">Website Information</h3>
+                        
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Website Name</label>
+                                <input type="text" id="websiteName" placeholder="Enter your website name" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Business Category</label>
+                                <select id="category" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500">
+                                    <option>Electronics</option>
+                                    <option>Fashion & Apparel</option>
+                                    <option>Home & Garden</option>
+                                    <option>Sports & Outdoors</option>
+                                    <option>Health & Beauty</option>
+                                    <option>Toys & Games</option>
+                                    <option>Books & Media</option>
+                                    <option>Food & Beverage</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Number of Products</label>
+                                <input type="range" id="productCount" min="10" max="500" value="50" onchange="updateProductCount(this.value)" class="w-full">
+                                <div class="flex justify-between text-sm text-gray-500">
+                                    <span>10</span>
+                                    <span id="productCountDisplay" class="font-semibold">50 products</span>
+                                    <span>500</span>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Primary Language</label>
+                                <select id="language" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500">
+                                    <option>English</option>
+                                    <option>Spanish</option>
+                                    <option>French</option>
+                                    <option>German</option>
+                                    <option>Italian</option>
+                                    <option>Portuguese</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Description (Optional)</label>
+                                <textarea id="description" rows="4" placeholder="Describe your business..." class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8 flex justify-between">
+                        <button onclick="prevStep()" class="px-8 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                            <i class="fas fa-arrow-left mr-2"></i> Previous
+                        </button>
+                        <button onclick="nextStep()" class="bg-pink-600 text-white px-8 py-3 rounded-lg hover:bg-pink-700 transition-colors">
+                            Next <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Step 3: Domain & Hosting -->
+            <div id="step3" class="hidden animate-slide-in">
+                <div class="max-w-2xl">
+                    <div class="bg-white rounded-lg shadow-lg p-8">
+                        <h3 class="text-2xl font-bold mb-6">Domain & Hosting</h3>
+                        
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Domain Name</label>
+                                <div class="flex space-x-2">
+                                    <input type="text" id="domainName" placeholder="yourdomain" class="flex-1 px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500">
+                                    <select class="px-4 py-2 border rounded-lg">
+                                        <option>.com</option>
+                                        <option>.net</option>
+                                        <option>.org</option>
+                                        <option>.shop</option>
+                                        <option>.store</option>
+                                    </select>
+                                </div>
+                                <p class="text-sm text-gray-500 mt-2">Check domain availability</p>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Hosting Plan</label>
+                                <div class="space-y-3">
+                                    <label class="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-gray-50">
+                                        <input type="radio" name="hosting" value="basic" checked class="mr-3">
+                                        <div class="flex-1">
+                                            <p class="font-semibold">Basic Hosting</p>
+                                            <p class="text-sm text-gray-500">Perfect for small sites</p>
+                                        </div>
+                                        <span class="font-semibold">Free</span>
+                                    </label>
+                                    <label class="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-gray-50">
+                                        <input type="radio" name="hosting" value="pro" class="mr-3">
+                                        <div class="flex-1">
+                                            <p class="font-semibold">Pro Hosting</p>
+                                            <p class="text-sm text-gray-500">For growing businesses</p>
+                                        </div>
+                                        <span class="font-semibold">$9.99/mo</span>
+                                    </label>
+                                    <label class="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-gray-50">
+                                        <input type="radio" name="hosting" value="enterprise" class="mr-3">
+                                        <div class="flex-1">
+                                            <p class="font-semibold">Enterprise</p>
+                                            <p class="text-sm text-gray-500">Unlimited resources</p>
+                                        </div>
+                                        <span class="font-semibold">$29.99/mo</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="flex items-center">
+                                    <input type="checkbox" checked class="mr-3">
+                                    <span>Enable SSL Certificate (Recommended)</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8 flex justify-between">
+                        <button onclick="prevStep()" class="px-8 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                            <i class="fas fa-arrow-left mr-2"></i> Previous
+                        </button>
+                        <button onclick="nextStep()" class="bg-pink-600 text-white px-8 py-3 rounded-lg hover:bg-pink-700 transition-colors">
+                            Next <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Step 4: Confirmation -->
+            <div id="step4" class="hidden animate-slide-in">
+                <div class="max-w-3xl">
+                    <div class="bg-white rounded-lg shadow-lg p-8">
+                        <h3 class="text-2xl font-bold mb-6">Review & Generate</h3>
+                        
+                        <div class="space-y-6">
+                            <div class="bg-gray-50 rounded-lg p-6">
+                                <h4 class="font-semibold mb-4">Website Details</h4>
+                                <div class="grid grid-cols-2 gap-4 text-sm">
+                                    <div>
+                                        <p class="text-gray-500">Template:</p>
+                                        <p class="font-semibold" id="confirmTemplate">Marketnest</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-gray-500">Website Name:</p>
+                                        <p class="font-semibold" id="confirmName">My Store</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-gray-500">Category:</p>
+                                        <p class="font-semibold" id="confirmCategory">Electronics</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-gray-500">Products:</p>
+                                        <p class="font-semibold" id="confirmProducts">50</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-gray-500">Domain:</p>
+                                        <p class="font-semibold" id="confirmDomain">mystore.com</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-gray-500">Hosting:</p>
+                                        <p class="font-semibold">Basic (Free)</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">
+                                <div class="flex items-center">
+                                    <i class="fas fa-info-circle text-blue-600 mr-3"></i>
+                                    <div>
+                                        <p class="font-semibold">Generation Time</p>
+                                        <p class="text-sm text-gray-600">Your website will be ready in approximately 2-3 minutes</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-6 bg-gray-50 rounded-lg">
+                                <div>
+                                    <p class="text-gray-500">Total Cost:</p>
+                                    <p class="text-3xl font-bold">100 BW</p>
+                                </div>
+                                <button onclick="generateWebsite()" class="bg-gradient-to-r from-pink-600 to-red-600 text-white px-12 py-4 rounded-lg font-semibold hover:shadow-lg transform hover:scale-105 transition-all">
+                                    <i class="fas fa-magic mr-2"></i> Generate Website
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8 flex justify-start">
+                        <button onclick="prevStep()" class="px-8 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                            <i class="fas fa-arrow-left mr-2"></i> Previous
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Generation Progress Modal -->
+                <div id="generationModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                    <div class="bg-white rounded-xl p-8 max-w-md w-full">
+                        <div class="text-center">
+                            <div class="w-20 h-20 bg-gradient-to-r from-pink-500 to-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-magic text-white text-3xl animate-pulse"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold mb-2">Generating Your Website</h3>
+                            <p class="text-gray-600 mb-6">Please wait while we create your amazing website<span class="loading-dots"></span></p>
+                            
+                            <div class="space-y-3 text-left">
+                                <div class="flex items-center" id="step-template">
+                                    <div class="w-6 h-6 rounded-full bg-green-500 flex items-center justify-center mr-3">
+                                        <i class="fas fa-check text-white text-xs"></i>
+                                    </div>
+                                    <span>Template selected</span>
+                                </div>
+                                <div class="flex items-center" id="step-products">
+                                    <div class="w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center mr-3 animate-spin">
+                                        <i class="fas fa-spinner text-white text-xs"></i>
+                                    </div>
+                                    <span>Generating products...</span>
+                                </div>
+                                <div class="flex items-center opacity-50" id="step-pages">
+                                    <div class="w-6 h-6 rounded-full bg-gray-300 flex items-center justify-center mr-3">
+                                        <i class="fas fa-circle text-white text-xs"></i>
+                                    </div>
+                                    <span>Creating pages...</span>
+                                </div>
+                                <div class="flex items-center opacity-50" id="step-deploy">
+                                    <div class="w-6 h-6 rounded-full bg-gray-300 flex items-center justify-center mr-3">
+                                        <i class="fas fa-circle text-white text-xs"></i>
+                                    </div>
+                                    <span>Deploying website...</span>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-6">
+                                <div class="bg-gray-200 rounded-full h-2 overflow-hidden">
+                                    <div id="progressBar" class="bg-gradient-to-r from-pink-500 to-red-500 h-2 transition-all duration-500" style="width: 25%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Websites Queue Page -->
+        <div id="queue-page" class="p-8 hidden">
+            <h2 class="text-3xl font-bold mb-8">Websites Queue</h2>
+            
+            <div class="bg-white rounded-lg shadow-lg">
+                <div class="p-6 border-b">
+                    <div class="flex items-center justify-between">
+                        <input type="text" placeholder="Search by website name" class="px-4 py-2 border rounded-lg w-64">
+                        <div class="flex space-x-2">
+                            <button class="px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200">
+                                <i class="fas fa-filter mr-2"></i>Filter: Off
+                            </button>
+                            <button class="px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200">
+                                Selected Columns
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <table class="w-full">
+                    <thead>
+                        <tr class="border-b">
+                            <th class="text-left p-4">#</th>
+                            <th class="text-left p-4">Domain</th>
+                            <th class="text-left p-4">Website Name</th>
+                            <th class="text-left p-4">Type</th>
+                            <th class="text-left p-4">Category</th>
+                            <th class="text-left p-4">Template</th>
+                            <th class="text-left p-4">Language</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="7" class="text-center p-8 text-gray-500">
+                                No websites in queue found.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Websites Page -->
+        <div id="websites-page" class="p-8 hidden">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-3xl font-bold">Websites</h2>
+                <button onclick="showPage('generate')" class="bg-pink-600 text-white px-6 py-3 rounded-lg hover:bg-pink-700 transition-colors">
+                    <i class="fas fa-plus mr-2"></i>Generate
+                </button>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-lg">
+                <div class="p-6 border-b">
+                    <div class="flex items-center justify-between">
+                        <input type="text" placeholder="Search websites..." class="px-4 py-2 border rounded-lg w-64">
+                        <div class="flex space-x-2">
+                            <button class="px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200">
+                                <i class="fas fa-filter mr-2"></i>Filter: Off
+                            </button>
+                            <button class="px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200">
+                                <i class="fas fa-download mr-2"></i>CSV
+                            </button>
+                            <button class="px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200">
+                                Actions <i class="fas fa-chevron-down ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <table class="w-full">
+                    <thead>
+                        <tr class="border-b">
+                            <th class="text-left p-4">
+                                <input type="checkbox">
+                            </th>
+                            <th class="text-left p-4">#</th>
+                            <th class="text-left p-4">Domain</th>
+                            <th class="text-left p-4">Category</th>
+                            <th class="text-left p-4">Type</th>
+                            <th class="text-left p-4">Label</th>
+                            <th class="text-left p-4">Template</th>
+                            <th class="text-left p-4">Language</th>
+                        </tr>
+                    </thead>
+                    <tbody id="websitesList">
+                        <!-- Websites will be added here dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentStep = 1;
+        let selectedTemplate = '';
+        let generatedWebsites = [];
+        
+        function showPage(page) {
+            // Hide all pages
+            document.getElementById('dashboard-page').classList.add('hidden');
+            document.getElementById('generate-page').classList.add('hidden');
+            document.getElementById('queue-page').classList.add('hidden');
+            document.getElementById('websites-page').classList.add('hidden');
+            
+            // Show selected page
+            document.getElementById(page + '-page').classList.remove('hidden');
+            
+            // Update breadcrumb
+            const breadcrumb = page.charAt(0).toUpperCase() + page.slice(1);
+            document.getElementById('breadcrumb').textContent = breadcrumb === 'Generate' ? 'Generate Websites' : breadcrumb;
+            
+            // Update sidebar active state
+            document.querySelectorAll('nav a').forEach(link => {
+                link.classList.remove('bg-pink-50', 'text-pink-600');
+                link.classList.add('hover:bg-gray-100');
+            });
+            
+            if (page === 'websites') {
+                loadWebsites();
+            }
+        }
+        
+        function selectTemplate(element, templateName) {
+            // Remove selection from all templates
+            document.querySelectorAll('.template-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Add selection to clicked template
+            element.classList.add('selected');
+            selectedTemplate = templateName;
+        }
+        
+        function nextStep() {
+            if (currentStep === 1 && !selectedTemplate) {
+                alert('Please select a template first');
+                return;
+            }
+            
+            if (currentStep < 4) {
+                // Update step indicators
+                document.querySelectorAll('.step-indicator')[currentStep].classList.add('active');
+                document.querySelectorAll('.step-indicator')[currentStep - 1].classList.remove('active');
+                document.querySelectorAll('.step-indicator')[currentStep - 1].classList.add('completed');
+                
+                // Hide current step
+                document.getElementById('step' + currentStep).classList.add('hidden');
+                currentStep++;
+                // Show next step
+                document.getElementById('step' + currentStep).classList.remove('hidden');
+                
+                // Update headers
+                updateStepHeaders();
+                
+                // Update confirmation page
+                if (currentStep === 4) {
+                    updateConfirmation();
+                }
+            }
+        }
+        
+        function prevStep() {
+            if (currentStep > 1) {
+                // Update step indicators
+                document.querySelectorAll('.step-indicator')[currentStep - 1].classList.remove('active', 'completed');
+                document.querySelectorAll('.step-indicator')[currentStep - 2].classList.add('active');
+                document.querySelectorAll('.step-indicator')[currentStep - 2].classList.remove('completed');
+                
+                // Hide current step
+                document.getElementById('step' + currentStep).classList.add('hidden');
+                currentStep--;
+                // Show previous step
+                document.getElementById('step' + currentStep).classList.remove('hidden');
+                
+                // Update headers
+                updateStepHeaders();
+            }
+        }
+        
+        function updateStepHeaders() {
+            const headers = ['step1-header', 'step2-header', 'step3-header', 'step4-header'];
+            headers.forEach((header, index) => {
+                const element = document.getElementById(header);
+                if (index + 1 === currentStep) {
+                    element.classList.add('text-pink-600', 'font-semibold');
+                    element.classList.remove('text-gray-400');
+                } else if (index + 1 < currentStep) {
+                    element.classList.add('text-green-600');
+                    element.classList.remove('text-gray-400', 'text-pink-600');
+                } else {
+                    element.classList.add('text-gray-400');
+                    element.classList.remove('text-pink-600', 'font-semibold', 'text-green-600');
+                }
+            });
+        }
+        
+        function updateProductCount(value) {
+            document.getElementById('productCountDisplay').textContent = value + ' products';
+        }
+        
+        function updateConfirmation() {
+            document.getElementById('confirmTemplate').textContent = selectedTemplate;
+            document.getElementById('confirmName').textContent = document.getElementById('websiteName').value || 'My Store';
+            document.getElementById('confirmCategory').textContent = document.getElementById('category').value;
+            document.getElementById('confirmProducts').textContent = document.getElementById('productCount').value;
+            document.getElementById('confirmDomain').textContent = (document.getElementById('domainName').value || 'mystore') + '.com';
+        }
+        
+        function generateWebsite() {
+            // Show generation modal
+            document.getElementById('generationModal').classList.remove('hidden');
+            
+            // Simulate generation process
+            let progress = 25;
+            const progressBar = document.getElementById('progressBar');
+            
+            setTimeout(() => {
+                document.querySelector('#step-products .bg-blue-500').classList.remove('animate-spin');
+                document.querySelector('#step-products .bg-blue-500').classList.remove('bg-blue-500');
+                document.querySelector('#step-products .bg-blue-500').classList.add('bg-green-500');
+                document.querySelector('#step-products i').classList.remove('fa-spinner');
+                document.querySelector('#step-products i').classList.add('fa-check');
+                
+                document.querySelector('#step-pages').classList.remove('opacity-50');
+                document.querySelector('#step-pages .bg-gray-300').classList.remove('bg-gray-300');
+                document.querySelector('#step-pages .bg-gray-300').classList.add('bg-blue-500', 'animate-spin');
+                document.querySelector('#step-pages i').classList.remove('fa-circle');
+                document.querySelector('#step-pages i').classList.add('fa-spinner');
+                
+                progress = 50;
+                progressBar.style.width = progress + '%';
+            }, 2000);
+            
+            setTimeout(() => {
+                document.querySelector('#step-pages .bg-blue-500').classList.remove('animate-spin');
+                document.querySelector('#step-pages .bg-blue-500').classList.remove('bg-blue-500');
+                document.querySelector('#step-pages .bg-blue-500').classList.add('bg-green-500');
+                document.querySelector('#step-pages i').classList.remove('fa-spinner');
+                document.querySelector('#step-pages i').classList.add('fa-check');
+                
+                document.querySelector('#step-deploy').classList.remove('opacity-50');
+                document.querySelector('#step-deploy .bg-gray-300').classList.remove('bg-gray-300');
+                document.querySelector('#step-deploy .bg-gray-300').classList.add('bg-blue-500', 'animate-spin');
+                document.querySelector('#step-deploy i').classList.remove('fa-circle');
+                document.querySelector('#step-deploy i').classList.add('fa-spinner');
+                
+                progress = 75;
+                progressBar.style.width = progress + '%';
+            }, 4000);
+            
+            setTimeout(() => {
+                document.querySelector('#step-deploy .bg-blue-500').classList.remove('animate-spin');
+                document.querySelector('#step-deploy .bg-blue-500').classList.remove('bg-blue-500');
+                document.querySelector('#step-deploy .bg-blue-500').classList.add('bg-green-500');
+                document.querySelector('#step-deploy i').classList.remove('fa-spinner');
+                document.querySelector('#step-deploy i').classList.add('fa-check');
+                
+                progress = 100;
+                progressBar.style.width = progress + '%';
+                
+                // Add to websites list
+                const website = {
+                    id: generatedWebsites.length + 1,
+                    domain: (document.getElementById('domainName').value || 'mystore') + '.shop',
+                    name: document.getElementById('websiteName').value || 'My Store',
+                    category: document.getElementById('category').value,
+                    type: 'E-commerce',
+                    template: selectedTemplate,
+                    language: document.getElementById('language').value
+                };
+                generatedWebsites.push(website);
+                
+                setTimeout(() => {
+                    document.getElementById('generationModal').classList.add('hidden');
+                    alert('Website generated successfully! Check the Websites page to view it.');
+                    showPage('websites');
+                    
+                    // Reset form
+                    currentStep = 1;
+                    selectedTemplate = '';
+                    document.getElementById('step4').classList.add('hidden');
+                    document.getElementById('step1').classList.remove('hidden');
+                    document.querySelectorAll('.step-indicator').forEach((indicator, index) => {
+                        indicator.classList.remove('active', 'completed');
+                        if (index === 0) indicator.classList.add('active');
+                    });
+                    updateStepHeaders();
+                }, 1000);
+            }, 6000);
+        }
+        
+        function loadWebsites() {
+            const websitesList = document.getElementById('websitesList');
+            
+            // Default websites
+            const defaultWebsites = [
+                { id: 1, domain: 'deran.shop', category: 'Tech Gadgets', type: 'E-commerce', template: 'Snapshop', language: 'English' },
+                { id: 2, domain: 'thestoretenes.com', category: 'Office Supplies', type: 'E-commerce', template: 'Mallora', language: 'English' },
+                { id: 3, domain: 'lojamrshop.com', category: 'Fashion and Apparel', type: 'E-commerce', template: 'Storezone', language: 'English' },
+                { id: 4, domain: 'neomarketiq.com', category: 'DIY Projects', type: 'E-commerce', template: 'Marketnest', language: 'English' },
+                { id: 5, domain: 'luckyday-gift.com', category: 'Home Decor Products', type: 'E-commerce', template: 'Cartnest', language: 'English' },
+                { id: 6, domain: 'kitchenzoneonline.com', category: 'Kitchen Appliances', type: 'E-commerce', template: 'Marketnest', language: 'English' },
+                { id: 7, domain: 'musicershop.com', category: 'Music and Audio Equipment', type: 'E-commerce', template: 'Snapshop', language: 'English' },
+                { id: 8, domain: 'musicer.shop', category: 'Music and Audio Equipment', type: 'E-commerce', template: 'CartBlaze', language: 'English' }
+            ];
+            
+            // Combine default and generated websites
+            const allWebsites = [...defaultWebsites, ...generatedWebsites];
+            
+            websitesList.innerHTML = allWebsites.map(website => `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-4"><input type="checkbox"></td>
+                    <td class="p-4">${website.id}</td>
+                    <td class="p-4 text-blue-600 hover:underline cursor-pointer">${website.domain}</td>
+                    <td class="p-4">${website.category}</td>
+                    <td class="p-4"><span class="px-3 py-1 bg-teal-100 text-teal-700 rounded-full text-xs">${website.type}</span></td>
+                    <td class="p-4">${website.label || 'Add label'}</td>
+                    <td class="p-4">${website.template}</td>
+                    <td class="p-4">${website.language}</td>
+                </tr>
+            `).join('');
+        }
+        
+        // Initialize
+        showPage('dashboard');
+    </script>
+</body>
+</html>

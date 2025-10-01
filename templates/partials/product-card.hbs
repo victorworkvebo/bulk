@@ -1,0 +1,12 @@
+<div class="product-card">
+    <img src="{{image}}" alt="{{name}}" class="product-image" loading="lazy">
+    <div class="mt-4">
+        <h3 class="font-semibold text-lg">{{name}}</h3>
+        <p class="text-gray-600 text-sm mt-1">{{shortDesc}}</p>
+        <div class="flex items-center justify-between mt-4">
+            <span class="text-2xl font-bold text-primary-600">{{formatPrice price}}</span>
+            <span class="text-sm text-gray-600">? {{rating}}</span>
+        </div>
+        <a href="product-{{slug name}}.html" class="btn-primary block text-center mt-4">View Details</a>
+    </div>
+</div>

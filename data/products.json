@@ -1,0 +1,20 @@
+﻿[
+  {
+    "id": 1,
+    "name": "Wireless Headphones",
+    "price": 79.99,
+    "category": "Electronics",
+    "shortDesc": "Premium wireless audio",
+    "longDesc": "Experience crystal-clear sound with our premium wireless headphones featuring active noise cancellation.",
+    "image": "https://via.placeholder.com/400"
+  },
+  {
+    "id": 2,
+    "name": "Smart Watch",
+    "price": 299.99,
+    "category": "Electronics",
+    "shortDesc": "Advanced fitness tracking",
+    "longDesc": "Track your health and stay connected with our feature-rich smartwatch.",
+    "image": "https://via.placeholder.com/400"
+  }
+]
